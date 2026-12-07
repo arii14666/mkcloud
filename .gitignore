@@ -1,0 +1,41 @@
+# =========================
+# Node Modules
+# =========================
+node_modules/
+# =========================
+# Environment Variables
+# =========================
+.env
+# =========================
+# Logs
+# =========================
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+# =========================
+# Build
+# =========================
+dist/
+build/
+# =========================
+# Vite
+# =========================
+.vite/
+# =========================
+# Prisma
+# =========================
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+# =========================
+# OS
+# =========================
+.DS_Store
+Thumbs.db
+# =========================
+# VS Code
+# =========================
+.vscode/
+
+backend/users.txt
+backend/kernel.tar.xz
+backend/linux-4.13.11.tar.xz
