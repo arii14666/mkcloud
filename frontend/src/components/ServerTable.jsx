@@ -6,14 +6,13 @@ function ServerTable({
   onEdit,
   loadTasks,
 }) {
-  // =====================================
-  // DELETE (akan dipakai pada tahap berikutnya)
-  // =====================================
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       "Yakin ingin menghapus task ini?"
     );
+
     if (!confirmDelete) return;
+
     try {
       await api.delete(`/tasks/${id}`);
       await loadTasks();
@@ -23,9 +22,6 @@ function ServerTable({
     }
   };
 
-  // =====================================
-  // LOADING
-  // =====================================
   if (loading) {
     return (
       <div className="card shadow mt-4">
@@ -36,11 +32,10 @@ function ServerTable({
     );
   }
 
-  if (tasks.length === 0) {
+  if (!tasks || tasks.length === 0) {
     return (
       <div className="card shadow mt-4">
         <div className="card-body text-center">
-          <h4> </h4>
           <h5>Belum ada data.</h5>
           <p className="text-muted">
             Silakan tambahkan task baru.
@@ -57,54 +52,61 @@ function ServerTable({
           Task List
         </h5>
       </div>
+
       <div className="card-body">
-        <table className="table table-striped table hover">
+        <table className="table table-striped table-hover">
           <thead>
             <tr>
               <th>ID</th>
               <th>Title</th>
-              <th>Description</th>
               <th>Status</th>
-              <th width="180">
-                Action
-              </th>
+              <th>Tanggal Dibuat</th>
+              <th>Action</th>
             </tr>
           </thead>
+
           <tbody>
-            {
-              tasks.map((task) => (
-                <tr key={task.id}>
-                  <td>
-                    {task.id}
-                  </td>
-                  <td>
-                    {task.title}
-                  </td>
-                  <td>
-                    {task.description}
-                  </td>
-                  <td>
-                    {task.status}
-                  </td>
-                  <td>
-                    <button
-                      className="btn btn-warning btn-sm me-2"
-                      onClick={() =>
-                        onEdit(task)}
-                    >
-                      ✏️ Edit
-                    </button>
-                    <button
-                      className="btn btn-danger btn-sm"
-                      onClick={() =>
-                        handleDelete(task.id)}
-                    >
-                      🗑️ Delete
-                    </button>
-                  </td>
-                </tr>
-              ))
-            }
+            {tasks.map((task) => (
+              <tr key={task.id}>
+                <td>{task.id}</td>
+
+                <td>{task.title}</td>
+
+                <td>
+                  {task.completed ? (
+                    <span className="badge bg-success">
+                      Selesai
+                    </span>
+                  ) : (
+                    <span className="badge bg-warning text-dark">
+                      Belum Selesai
+                    </span>
+                  )}
+                </td>
+
+                <td>
+                  {task.createdAt
+                    ? new Date(task.createdAt).toLocaleString("id-ID")
+                    : "-"}
+                </td>
+
+                <td>
+                  <button
+                    className="btn btn-warning btn-sm me-2"
+                    onClick={() => onEdit(task)}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    className="btn btn-danger btn-sm"
+                    onClick={() => handleDelete(task.id)}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -113,6 +115,3 @@ function ServerTable({
 }
 
 export default ServerTable;
-```[cite: 2, 3, 4]
-
-*(Catatan: pada tag `<table>`, di gambar tertulis `className="table table-striped table hover"`—jika ingin memakai efek *hover* Bootstrap yang valid, biasanya ditulis `table-hover`, dan `<h4> </h4>` kosong bisa dihapus jika memang tidak diperlukan[cite: 2, 3].)*

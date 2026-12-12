@@ -1,41 +1,21 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+
 function ServerForm({
-editingTask,
-setEditingTask,
-loadTasks,
+  editingTask,
+  setEditingTask,
+  loadTasks,
 }) {
-// ============================
-// STATE
-// ============================
-const [title, setTitle] = useState("");
-const [description, setDescription] = useState("");
-// ============================
-// SAAT MODE EDIT
-// ============================
-useEffect(() => {
-if (editingTask) {
-setTitle(editingTask.title);
-setDescription(editingTask.description);
-} else {
-setTitle("");
-setDescription("");
-} }, [editingTask]);
-
-import { useEffect, useState } from "react";
-import api from "../services/api";
-
-function ServerForm({ editingTask, setEditingTask, loadTasks }) {
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
     if (editingTask) {
-      setTitle(editingTask.title);
-      setDescription(editingTask.description);
+      setTitle(editingTask.title || "");
+      setCompleted(Boolean(editingTask.completed));
     } else {
       setTitle("");
-      setDescription("");
+      setCompleted(false);
     }
   }, [editingTask]);
 
@@ -43,32 +23,32 @@ function ServerForm({ editingTask, setEditingTask, loadTasks }) {
     e.preventDefault();
 
     try {
+      const data = {
+        title: title.trim(),
+        completed,
+      };
+
       if (editingTask) {
-        await api.put(`/tasks/${editingTask.id}`, {
-          title,
-          description,
-          status: editingTask.status
-        });
+        await api.put(`/tasks/${editingTask.id}`, data);
       } else {
-        await api.post("/tasks", {
-          title,
-          description
-        });
+        await api.post("/tasks", data);
       }
 
       await loadTasks();
+
       setTitle("");
-      setDescription("");
+      setCompleted(false);
       setEditingTask(null);
+
     } catch (error) {
       console.error(error);
-      alert("Gagal menyimpan data");
+      alert(error.response?.data?.message || "Gagal menyimpan data");
     }
   };
 
   const cancelEdit = () => {
     setTitle("");
-    setDescription("");
+    setCompleted(false);
     setEditingTask(null);
   };
 
@@ -88,25 +68,27 @@ function ServerForm({ editingTask, setEditingTask, loadTasks }) {
             </label>
 
             <input
+              type="text"
               className="form-control"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              placeholder="Masukkan nama task"
               required
             />
           </div>
 
-          <div className="mb-3">
-            <label className="form-label">
-              Description
-            </label>
-
-            <textarea
-              className="form-control"
-              rows="3"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              required
+          <div className="form-check mb-3">
+            <input
+              type="checkbox"
+              className="form-check-input"
+              id="completed"
+              checked={completed}
+              onChange={(e) => setCompleted(e.target.checked)}
             />
+
+            <label className="form-check-label" htmlFor="completed">
+              Task sudah selesai
+            </label>
           </div>
 
           <button
@@ -132,4 +114,3 @@ function ServerForm({ editingTask, setEditingTask, loadTasks }) {
 }
 
 export default ServerForm;
-
