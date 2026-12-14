@@ -138,17 +138,25 @@ exports.deleteTask = async (req, res) => {
             });
         }
 
-        await prisma.task.delete({
+        const result = await prisma.task.deleteMany({
             where: { id }
         });
 
-        res.json({
+        if (result.count === 0) {
+            return res.status(200).json({
+                message: "Task sudah dihapus atau tidak ditemukan"
+            });
+        }
+
+        res.status(200).json({
             message: "Task berhasil dihapus"
         });
+
     } catch (error) {
-        console.error(error);
-        res.status(error.code === "P2025" ? 404 : 500).json({
-            message: "Gagal menghapus task"
+        console.error("Error DELETE:", error);
+
+        res.status(500).json({
+            message: "Terjadi kesalahan saat menghapus task"
         });
     }
 };
